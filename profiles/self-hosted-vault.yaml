@@ -1,0 +1,44 @@
+id: self-hosted-vault
+name: Self-Hosted Dossier Vault + Mac Capture
+maturity: production
+summary: >
+  Hosts your single-owner dossier vault and remote /mcp endpoint on a private VPS (PostgreSQL,
+  magic link or OIDC + PKCE auth), while your Mac menu-bar app captures botless stereo calls
+  and a local Apple Silicon pull-worker transcribes offline over outbound HTTPS with zero open
+  home-network ports and immediate raw-audio purging on both server and worker.
+
+defaults:
+  web: rails
+  database: postgres
+  captureMethods:
+    - mac-screencapturekit
+    - manual-upload
+  triggerPolicy: manual-only
+  transcriptionEngine: local-mlx-parakeet
+  transcriptionModel: mlx-community/parakeet-tdt-0.6b-v3
+  summarizerProvider: claude-cli
+  summarizerModel: sonnet
+  webAuthMode: oidc-pkce
+  apiAuthMode: bearer-token
+  zeroAudioRetention: true
+  orphanTtlHours: 24
+
+required_phases:
+  - P1-core-vault-and-purge-pipeline
+  - P2-classified-dossier-ui-and-action-split
+  - P3-native-mac-botless-capture
+  - P4-private-mcp-endpoint
+
+default_modules:
+  - mac-recorder
+  - local-mlx-worker
+  - mcp-server
+  - followup-drafts
+
+optional_upgrades:
+  - zoom-webhook
+
+first_milestone: >
+  Upload a test audio file to your locked VPS vault -> your local worker claims the job over
+  outbound HTTPS, transcribes locally, posts the dossier, and purges raw audio (410 Gone) ->
+  open the briefing from any device or query it remotely over /mcp.

@@ -1,0 +1,130 @@
+{
+  "protocolVersions": ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"],
+  "transport": ["streamable-http", "stdio"],
+  "endpoint": "/mcp",
+  "authentication": {
+    "type": "bearer",
+    "header": "Authorization",
+    "constantTimeComparison": true
+  },
+  "tools": [
+    {
+      "name": "list_meetings",
+      "description": "List private meeting dossiers with executive summaries, My vs. Their open action counts, participants, status, and audio_purged receipt.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["queued", "processing", "ready", "failed"]
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20
+          }
+        }
+      }
+    },
+    {
+      "name": "get_meeting",
+      "description": "Fetch the full briefing dossier for one meeting by numeric ID or file code (e.g. MTG-0014), including executive summary, decisions, My vs. Their action items, open questions, hidden signals, and mapped transcript.",
+      "inputSchema": {
+        "type": "object",
+        "required": ["ref"],
+        "properties": {
+          "ref": {
+            "type": "string",
+            "description": "Numeric ID or dossier code such as MTG-0014."
+          }
+        }
+      }
+    },
+    {
+      "name": "search_meetings",
+      "description": "Full-text search across meeting titles, executive summaries, spoken transcripts, tags, and mapped participant names.",
+      "inputSchema": {
+        "type": "object",
+        "required": ["query"],
+        "properties": {
+          "query": { "type": "string", "minLength": 1 },
+          "limit": { "type": "integer", "minimum": 1, "maximum": 50, "default": 15 }
+        }
+      }
+    },
+    {
+      "name": "list_action_items",
+      "description": "List action items across meetings. Defaults to the vault owner's open action items (owner_type='mine', completed=false).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "owner_type": {
+            "type": "string",
+            "enum": ["mine", "theirs", "all"],
+            "default": "mine"
+          },
+          "completed": { "type": "boolean", "default": false },
+          "limit": { "type": "integer", "minimum": 1, "maximum": 200, "default": 40 }
+        }
+      }
+    },
+    {
+      "name": "export_followup",
+      "description": "Generate a crisp, ready-to-send follow-up email, Slack recap, or Markdown debrief grounded strictly in decisions, My vs. Their action items, and open questions. Excludes private hidden_signals by default.",
+      "inputSchema": {
+        "type": "object",
+        "required": ["ref"],
+        "properties": {
+          "ref": { "type": "string", "description": "Numeric ID or dossier code such as MTG-0014." },
+          "format": {
+            "type": "string",
+            "enum": ["email", "markdown", "slack"],
+            "default": "email"
+          },
+          "include_hidden_signals": {
+            "type": "boolean",
+            "default": false,
+            "description": "Keep false for external recipients so private subtext/risk observations never leak."
+          }
+        }
+      }
+    },
+    {
+      "name": "complete_action_item",
+      "description": "Mark an action item done (or reopen it by passing completed: false).",
+      "inputSchema": {
+        "type": "object",
+        "required": ["id"],
+        "properties": {
+          "id": { "type": "integer" },
+          "completed": { "type": "boolean", "default": true }
+        }
+      }
+    },
+    {
+      "name": "rename_speaker",
+      "description": "Rename a raw speaker label (e.g. Guest or SPEAKER_01) across a meeting dossier and its action items.",
+      "inputSchema": {
+        "type": "object",
+        "required": ["ref", "raw_speaker", "new_name"],
+        "properties": {
+          "ref": { "type": "string" },
+          "raw_speaker": { "type": "string" },
+          "new_name": { "type": "string" }
+        }
+      }
+    },
+    {
+      "name": "delete_meeting",
+      "description": "Permanently shred a meeting dossier and cascade-delete all associated action items.",
+      "inputSchema": {
+        "type": "object",
+        "required": ["ref"],
+        "properties": {
+          "ref": { "type": "string" }
+        }
+      }
+    }
+  ]
+}

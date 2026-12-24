@@ -1,0 +1,133 @@
+# Black-Box Acceptance Scenarios — Meetings Open Recipe
+# Agents: verify each phase gate against these scenarios and acceptance/fixtures/.
+
+version: "1.0.0"
+
+phases:
+  P1:
+    - id: AC-P1-01
+      title: Owner-only vault gate & zero unauthenticated data leakage
+      given: Running vault with at least one completed meeting dossier and configured owner auth
+      when: Unauthenticated visitor requests GET /, GET /dossiers, GET /api/v1/meetings, and GET /robots.txt
+      then:
+        - GET / shows only the locked vault sign-in gate with zero meeting titles, participant names, counts, or transcript snippets
+        - GET /dossiers redirects to sign-in (or rejects with 401/403)
+        - GET /api/v1/meetings without or with wrong Bearer token returns HTTP 401 JSON
+        - All HTML responses include X-Robots-Tag noindex, nofollow, noarchive and /robots.txt serves Disallow /
+
+    - id: AC-P1-02
+      title: Upload -> local transcribe -> structured briefing extraction
+      given: Running vault + worker and acceptance/fixtures/synthetic-meeting-transcript.json (or a real test audio file)
+      when: Audio is uploaded via POST /api/v1/meetings and processed by the local worker
+      then:
+        - POST /api/v1/meetings returns HTTP 201 with id, code (MTG-xxxx), and status queued
+        - Completed dossier status transitions to ready and matches spec/contracts/meeting-briefing.schema.json
+        - Dossier populates executive_summary, timestamped decisions, My Action Items (owner_type=mine) separated from Their Action Items (owner_type=theirs), open_questions, and hidden_signals
+
+    - id: AC-P1-03
+      title: Strict zero-audio-retention proof (410 Gone + local wipe)
+      given: A meeting that just completed worker processing with retention.zeroAudioRetention enabled
+      when: Checking dossier status, calling GET /api/worker/meetings/:id/audio, and inspecting the worker temp directory
+      then:
+        - Meeting reports audio_purged true with a non-null audio_purged_at timestamp
+        - transient_audios table contains 0 rows for that meeting_id
+        - GET /api/worker/meetings/:id/audio returns HTTP 410 Gone
+        - Worker temporary working directory contains zero leftover audio files
+
+    - id: AC-P1-04
+      title: Orphaned transient audio TTL sweeper & invalid upload rejection
+      given: One failed/abandoned meeting with transient_audios.expires_at in the past, plus acceptance/fixtures/invalid-requests.json
+      when: Worker polls GET /api/worker/next and invalid requests are submitted
+      then:
+        - Expired transient audio is purged automatically and returns HTTP 410 Gone
+        - Oversized files return HTTP 413 and unsupported MIME types return HTTP 422 without persisting corrupt records
+
+  P2:
+    - id: AC-P2-01
+      title: Classified dossier folder tabs & keyboard navigation
+      given: Authenticated owner viewing a ready dossier at /dossiers/:id
+      when: Clicking and using ArrowRight/ArrowLeft across Briefing, Action Items, Hidden Signals, and Transcript tabs
+      then:
+        - Active tab updates aria-selected="true" and renders with a solid manila sheet fill (no bottom accent border bar)
+        - Briefing displays executive summary, timestamped decisions, and open questions
+        - Action Items separates My Action Items and Their Action Items cleanly side-by-side on desktop
+
+    - id: AC-P2-02
+      title: Action item completion toggle & speaker rename propagation
+      given: Ready dossier with Guest speaker segments and open action items
+      when: Owner toggles one My Action Item complete and renames speaker Guest to Sam Patel
+      then:
+        - Completion state persists across page reload and updates open count on /dossiers and /actions
+        - Transcript lines, participant list, and counterparty action items reflect Sam Patel immediately
+
+    - id: AC-P2-03
+      title: Native dialog shred confirmation
+      given: Authenticated owner on /dossiers/:id
+      when: Clicking Shred Dossier, pressing Escape to dismiss, then opening again and confirming shred
+      then:
+        - Native <dialog> opens with Cancel autofocused
+        - Pressing Escape closes the dialog without deleting the meeting
+        - Confirming permanently deletes the meeting and cascades deletion to all associated action_items
+
+    - id: AC-P2-04
+      title: Desktop & mobile responsive hygiene
+      given: Authenticated dossier UI opened at 1440x900 and 375x812
+      when: Auditing layout overflow, contrast, console errors, and network responses
+      then:
+        - Zero horizontal overflow (scrollWidth <= innerWidth) at both 1440px and 375px
+        - Text contrast >= 4.5:1 across both dark desk chrome and warm manila paper
+        - Zero console errors and zero failed network requests
+
+  P3:
+    - id: AC-P3-01
+      title: Explicit manual trigger — zero surprise auto-recording
+      given: Native macOS menu-bar recorder running in default manual-only mode
+      when: User joins a Zoom or Google Meet call without clicking Start Record
+      then:
+        - Zero audio capture starts automatically and zero audio files are written or uploaded
+
+    - id: AC-P3-02
+      title: Dual-track capture -> upload -> immediate local wipe
+      given: Native macOS recorder authenticated with Keychain Bearer token
+      when: User clicks Start Record, speaks and plays remote audio, then clicks Stop & Debrief
+      then:
+        - Visible active-recording indicator with elapsed timer displays throughout capture
+        - Uploaded file is 2-channel stereo .m4a (audio_channels=2, source=mac_tap)
+        - Upon HTTP 201, local .m4a and PCM scratch files are deleted immediately from disk
+
+    - id: AC-P3-03
+      title: Cancel & Shred mid-recording
+      given: Native macOS recorder actively capturing a test call
+      when: User clicks Cancel & Shred
+      then:
+        - Capture stops immediately, zero bytes are uploaded to the vault, and all local scratch audio files are wiped
+
+  P4:
+    - id: AC-P4-01
+      title: Private /mcp authentication & method enforcement
+      given: Running vault with MEETINGS_API_TOKEN configured
+      when: Calling POST /mcp without token, POST /mcp with wrong token, and GET /mcp
+      then:
+        - Unauthenticated and wrong-token POST /mcp return HTTP 401
+        - GET /mcp returns HTTP 405 Method Not Allowed
+
+    - id: AC-P4-02
+      title: Core /mcp tools contract & search verification
+      given: Stored ready dossier from acceptance/fixtures/synthetic-meeting-transcript.json
+      when: Authenticated MCP client calls tools/list, list_meetings, get_meeting, search_meetings, list_action_items, and export_followup
+      then:
+        - tools/list exposes all 5 required tools matching spec/contracts/mcp-tools.json
+        - search_meetings finds spoken keywords from the transcript body
+        - list_action_items returns only owner_type=mine open items by default and supports owner_type=theirs
+        - export_followup returns a clean client recap that omits private hidden_signals by default
+
+modules:
+  zoom-webhook:
+    - id: AC-MOD-ZOOM-01
+      title: Zoom HMAC verification & idempotent recording ingest
+      given: Vault configured with ZOOM_WEBHOOK_SECRET_TOKEN
+      when: Sending invalid signature, valid endpoint.url_validation, and duplicate recording.completed events
+      then:
+        - Invalid signature returns HTTP 401
+        - endpoint.url_validation returns valid encryptedToken matching HMAC-SHA256
+        - Duplicate recording.completed with same uuid ingests only once via external_ref

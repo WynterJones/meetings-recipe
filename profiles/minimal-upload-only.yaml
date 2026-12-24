@@ -1,0 +1,40 @@
+id: minimal-upload-only
+name: Minimal Web Drop-Zone + Local Whisper
+maturity: lightweight
+summary: >
+  Fastest cross-platform build with zero Swift or native desktop code. Drop existing audio or
+  video recordings into a calm locked web vault, transcribe locally with whisper.cpp or
+  parakeet-mlx, extract structured briefings with My vs. Their Action Items, and purge the
+  uploaded recording immediately upon completion.
+
+defaults:
+  web: python
+  database: sqlite
+  captureMethods:
+    - manual-upload
+  triggerPolicy: manual-only
+  transcriptionEngine: whisper-cpp
+  transcriptionModel: ggml-large-v3-turbo.bin
+  summarizerProvider: claude-cli
+  summarizerModel: sonnet
+  webAuthMode: magic-link
+  apiAuthMode: bearer-token
+  zeroAudioRetention: true
+  orphanTtlHours: 24
+
+required_phases:
+  - P1-core-vault-and-purge-pipeline
+  - P2-classified-dossier-ui-and-action-split
+
+default_modules:
+  - local-mlx-worker
+  - followup-drafts
+
+optional_upgrades:
+  - mcp-server
+  - zoom-webhook
+  - mac-recorder
+
+first_milestone: >
+  Drop an .m4a or .wav recording onto the web drop-zone -> local whisper.cpp transcribes it ->
+  structured briefing with split action items appears in the dossier UI and raw audio returns 410 Gone.

@@ -1,0 +1,45 @@
+id: mac-local-private
+name: Mac Local Private (100% Local, Zero Cloud)
+maturity: recommended
+summary: >
+  Runs completely on a single Apple Silicon Mac with zero external cloud services.
+  Captures dual-track mic + system audio through a native Swift ScreenCaptureKit menu-bar app
+  (manual record trigger only), transcribes offline with Parakeet MLX or whisper.cpp,
+  summarizes with local Ollama or claude -p, deletes raw audio immediately, and serves a
+  classified-dossier UI plus local /mcp on 127.0.0.1.
+
+defaults:
+  web: node
+  database: sqlite
+  captureMethods:
+    - mac-screencapturekit
+    - manual-upload
+  triggerPolicy: manual-only
+  transcriptionEngine: local-mlx-parakeet
+  transcriptionModel: mlx-community/parakeet-tdt-0.6b-v3
+  summarizerProvider: ollama
+  summarizerModel: qwen2.5:14b
+  webAuthMode: localhost-only
+  apiAuthMode: bearer-token
+  zeroAudioRetention: true
+  orphanTtlHours: 24
+
+required_phases:
+  - P1-core-vault-and-purge-pipeline
+  - P2-classified-dossier-ui-and-action-split
+  - P3-native-mac-botless-capture
+  - P4-private-mcp-endpoint
+
+default_modules:
+  - mac-recorder
+  - local-mlx-worker
+  - mcp-server
+  - followup-drafts
+
+optional_upgrades:
+  - zoom-webhook
+
+first_milestone: >
+  Click Start Record in your Mac menu bar (after telling participants), run a 30-second test
+  call, click Stop -> local Parakeet MLX transcribes and Ollama extracts split action items ->
+  raw audio is deleted -> open http://127.0.0.1:4190 and query the call from Claude Code via /mcp.

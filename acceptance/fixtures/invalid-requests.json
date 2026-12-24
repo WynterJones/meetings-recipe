@@ -1,0 +1,72 @@
+{
+  "cases": [
+    {
+      "id": "missing-bearer-api",
+      "method": "POST",
+      "path": "/api/v1/meetings",
+      "headers": {},
+      "expected_status": 401,
+      "reason": "Missing Authorization header must never be accepted."
+    },
+    {
+      "id": "wrong-bearer-mcp",
+      "method": "POST",
+      "path": "/mcp",
+      "headers": {
+        "Authorization": "Bearer wrong-token-value",
+        "Content-Type": "application/json"
+      },
+      "body": { "jsonrpc": "2.0", "id": 1, "method": "tools/list" },
+      "expected_status": 401,
+      "reason": "Constant-time bearer check must reject wrong tokens."
+    },
+    {
+      "id": "get-mcp-not-allowed",
+      "method": "GET",
+      "path": "/mcp",
+      "headers": {
+        "Authorization": "Bearer VALID_TOKEN"
+      },
+      "expected_status": 405,
+      "reason": "Stateless Streamable HTTP MCP accepts POST only."
+    },
+    {
+      "id": "unsupported-file-type",
+      "method": "POST",
+      "path": "/api/v1/meetings",
+      "headers": {
+        "Authorization": "Bearer VALID_TOKEN"
+      },
+      "file": {
+        "filename": "payload.exe",
+        "content_type": "application/octet-stream"
+      },
+      "expected_status": 422,
+      "reason": "Reject non-audio/non-video uploads cleanly."
+    },
+    {
+      "id": "purged-audio-returns-gone",
+      "method": "GET",
+      "path": "/api/worker/meetings/1/audio",
+      "headers": {
+        "Authorization": "Bearer VALID_WORKER_TOKEN"
+      },
+      "precondition": "meeting_completed_and_audio_purged",
+      "expected_status": 410,
+      "reason": "Purged transient audio must return HTTP 410 Gone."
+    },
+    {
+      "id": "invalid-zoom-hmac",
+      "method": "POST",
+      "path": "/webhooks/zoom",
+      "headers": {
+        "x-zm-request-timestamp": "1700000000",
+        "x-zm-signature": "v0=deadbeef",
+        "Content-Type": "application/json"
+      },
+      "body": { "event": "recording.completed" },
+      "expected_status": 401,
+      "reason": "Invalid Zoom HMAC-SHA256 signature must be rejected."
+    }
+  ]
+}

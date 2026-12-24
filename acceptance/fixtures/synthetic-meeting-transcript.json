@@ -1,0 +1,59 @@
+{
+  "fixture_id": "synthetic-client-kickoff-01",
+  "title_hint": "Client Kickoff Call",
+  "source": "mac_tap",
+  "audio_channels": 2,
+  "duration_seconds": 1480,
+  "recorded_at": "2026-04-15T15:00:00Z",
+  "owner_name": "Jordan",
+  "segments": [
+    {
+      "speaker": "Jordan",
+      "start": 12.0,
+      "end": 26.4,
+      "text": "Quick heads up before we dive in — I'm recording notes locally on my Mac so I don't miss any action items, and the audio gets deleted right after transcription. Cool with you, Sam?"
+    },
+    {
+      "speaker": "Guest",
+      "start": 27.1,
+      "end": 33.8,
+      "text": "Yeah, totally fine. Honestly way better than having a bot sit in the corner of the Zoom."
+    },
+    {
+      "speaker": "Jordan",
+      "start": 35.0,
+      "end": 58.2,
+      "text": "Great. So looking at the Q2 onboarding rebuild, we need to lock two things today: whether we ship the single-page checkout first or the migration wizard, and who owns the copy sign-off."
+    },
+    {
+      "speaker": "Guest",
+      "start": 61.5,
+      "end": 94.0,
+      "text": "Let's ship the single-page checkout first. Our paid traffic starts May 1st and the old 4-step form is leaking mobile leads. Migration wizard can wait until week three."
+    },
+    {
+      "speaker": "Jordan",
+      "start": 96.4,
+      "end": 124.9,
+      "text": "Locked in — single-page checkout ships first, targeting April 28th. I will send you the clickable prototype link and the revised Stripe webhook checklist by Thursday afternoon."
+    },
+    {
+      "speaker": "Guest",
+      "start": 127.0,
+      "end": 162.5,
+      "text": "Perfect. On my side, I will get you final pricing copy and the two customer case-study quotes by Friday noon. One hesitation though — our VP of Finance still hasn't signed off on the annual discount tier, so let's keep annual billing behind a feature flag for now."
+    },
+    {
+      "speaker": "Jordan",
+      "start": 165.2,
+      "end": 188.0,
+      "text": "Smart call. We will ship monthly billing live and keep annual behind a flag. Do we know yet whether EU VAT needs to be collected on day one, or can Stripe Tax handle that after week one?"
+    },
+    {
+      "speaker": "Guest",
+      "start": 190.4,
+      "end": 211.0,
+      "text": "Honestly I'm not sure yet — I have to check with our accountant on Monday before we flip EU ads on. Also if the checkout converts above 4 percent in week one, we want to triple ad spend in May."
+    }
+  ]
+}

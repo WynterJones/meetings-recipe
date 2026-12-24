@@ -1,0 +1,102 @@
+# Conditional Interview Questions — Meetings Open Recipe
+# Agents: auto-detect first, pre-fill defaults, ask at most 7 questions total.
+
+version: "1.0.0"
+
+autodetect:
+  - id: os_arch
+    cmd: "uname -sm"
+  - id: web_runtimes
+    cmd: "for b in ruby node go python3 swift sqlite3 psql docker; do command -v $b >/dev/null && echo $b; done"
+  - id: audio_and_ai
+    cmd: "for b in ffmpeg ffprobe parakeet-mlx whisper-cli claude ollama; do command -v $b >/dev/null && echo $b; done"
+  - id: workspace_roots
+    cmd: "for d in ~/Work ~/Projects ~/Code ~/dev; do [ -d \"$d\" ] && echo \"$d\"; done"
+
+questions:
+  - id: scope_profile
+    ask: "Which starting profile fits your setup (and where should I create the new repo)?"
+    default: "mac-local-private (folder: ~/Work/my-meetings)"
+    affects: ["profile", "project.name", "project.targetDir"]
+    options:
+      - value: "mac-local-private"
+        label: "Mac Local Private (Recommended) — 100% local Mac, zero cloud, SQLite, Swift ScreenCaptureKit recorder, local MLX/Whisper, localhost vault + /mcp"
+      - value: "self-hosted-vault"
+        label: "Self-Hosted Vault — VPS dossier vault (Postgres + OIDC/magic link) + Mac recorder + outbound-pull local worker + remote /mcp"
+      - value: "minimal-upload-only"
+        label: "Minimal Upload-Only — web drag-and-drop vault + local transcription + dossier UI (fastest build, no Mac app)"
+
+  - id: target_stack
+    ask: "Which web application stack should your coding agent build the vault in?"
+    default: "rails"
+    affects: ["stack.web", "stack.database"]
+    options:
+      - value: "rails"
+        label: "Rails 8 + SQLite/PostgreSQL (HTML-first dossier UI, simple API & /mcp)"
+      - value: "node"
+        label: "Node 22+ / TypeScript + SQLite/PostgreSQL (lightweight single-process server)"
+      - value: "go"
+        label: "Go + net/http + SQLite/PostgreSQL (single static binary)"
+      - value: "python"
+        label: "Python / FastAPI + SQLite/PostgreSQL (unifies web vault + local STT worker)"
+
+  - id: capture_method
+    ask: "How do you want calls to enter the vault? (Manual trigger only by default — zero silent auto-recording)"
+    default: "mac-screencapturekit"
+    multi: true
+    affects: ["capture.methods", "modules"]
+    options:
+      - value: "mac-screencapturekit"
+        label: "Native macOS ScreenCaptureKit menu-bar recorder (dual-track mic + system audio, zero bots, zero BlackHole)"
+      - value: "manual-upload"
+        label: "Manual audio/video drag-and-drop upload in the web vault (.m4a, .mp3, .wav, .mp4, .webm)"
+      - value: "zoom-webhook"
+        label: "Zoom Cloud recording.completed HMAC webhook (enables zoom-webhook module)"
+
+  - id: transcription_engine
+    ask: "Which speech-to-text engine should transcribe recordings?"
+    default: "local-mlx-parakeet"
+    affects: ["transcription.engine", "transcription.model"]
+    options:
+      - value: "local-mlx-parakeet"
+        label: "Local MLX Parakeet (Apple Silicon — parakeet-tdt-0.6b-v3 in a short-lived subprocess, 0 idle RAM, 100% offline)"
+      - value: "whisper-cpp"
+        label: "Local whisper.cpp (macOS/Linux CPU or GPU, 100% offline)"
+      - value: "whisper-api"
+        label: "OpenAI Whisper / Deepgram API (cloud fallback when local GPU/Apple Silicon is unavailable)"
+
+  - id: llm_summarizer
+    ask: "Which model should turn transcripts into structured briefings (Executive Summary, Decisions, My/Their Actions, Open Questions, Hidden Signals)?"
+    default: "claude-cli"
+    affects: ["summarizer.provider", "summarizer.model"]
+    options:
+      - value: "claude-cli"
+        label: "Local CLI `claude -p` with strict --json-schema (uses existing Claude Code auth, zero separate API key)"
+      - value: "ollama"
+        label: "Local Ollama (100% offline structured JSON extraction on your own machine)"
+      - value: "anthropic-api"
+        label: "Anthropic Messages API (Claude Sonnet/Haiku with structured JSON output)"
+      - value: "openai-api"
+        label: "OpenAI Responses API (structured JSON schema output)"
+
+  - id: auth_mode
+    ask: "How should your single-owner vault lock down access?"
+    default: "localhost-only"
+    affects: ["auth.webMode"]
+    options:
+      - value: "localhost-only"
+        label: "Localhost-only (binds strictly to 127.0.0.1 — ideal for mac-local-private)"
+      - value: "magic-link"
+        label: "Single-owner email magic link -> HttpOnly session cookie (simplest VPS auth)"
+      - value: "oidc-pkce"
+        label: "OIDC + PKCE SSO with strict single-owner email/sub allowlist"
+
+  - id: zero_audio_retention
+    ask: "Keep strict zero-audio-retention enabled (raw audio immediately purged after transcription + 24h TTL sweeper)?"
+    default: true
+    affects: ["retention.zeroAudioRetention", "retention.orphanTtlHours"]
+    options:
+      - value: true
+        label: "Yes — Strict Zero-Audio-Retention (Recommended: raw audio destroyed immediately on completion -> 410 Gone)"
+      - value: false
+        label: "No — Retain audio privately for a fixed TTL (recorded as an explicit deviation in .recipe/decisions.md)"

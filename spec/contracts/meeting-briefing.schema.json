@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/WynterJones/meetings-recipe/spec/contracts/meeting-briefing.schema.json",
+  "title": "Structured Meeting Dossier Briefing",
+  "description": "Strict JSON output contract enforced on the LLM summarizer (claude -p --json-schema, Ollama structured output, Anthropic/OpenAI JSON schema).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "title",
+    "participants",
+    "tags",
+    "executive_summary",
+    "decisions",
+    "action_items",
+    "open_questions",
+    "hidden_signals"
+  ],
+  "properties": {
+    "title": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 180,
+      "description": "Crisp 3-7 word dossier title describing the meeting."
+    },
+    "participants": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1, "maxLength": 80 },
+      "description": "Participant names heard on the call or mapped from audio channels."
+    },
+    "tags": {
+      "type": "array",
+      "maxItems": 8,
+      "items": { "type": "string", "minLength": 1, "maxLength": 40 },
+      "description": "2 to 5 concise lowercase topic tags."
+    },
+    "executive_summary": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000,
+      "description": "Direct 2-4 sentence executive briefing. Plain, concrete, zero corporate fluff."
+    },
+    "decisions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["text", "owner", "timestamp"],
+        "properties": {
+          "text": { "type": "string", "minLength": 1 },
+          "owner": { "type": "string" },
+          "timestamp": { "type": "string", "description": "MM:SS timestamp from the transcript, or empty string." }
+        }
+      }
+    },
+    "action_items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["owner_type", "owner_name", "title", "context", "due_hint", "priority"],
+        "properties": {
+          "owner_type": {
+            "type": "string",
+            "enum": ["mine", "theirs"],
+            "description": "Strict split between the vault owner's commitments (mine) and everyone else's commitments (theirs)."
+          },
+          "owner_name": { "type": "string", "minLength": 1, "maxLength": 80 },
+          "title": { "type": "string", "minLength": 1, "maxLength": 300 },
+          "context": { "type": "string" },
+          "due_hint": { "type": "string" },
+          "priority": { "type": "string", "enum": ["high", "normal", "low"] }
+        }
+      }
+    },
+    "open_questions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["question", "raised_by", "timestamp"],
+        "properties": {
+          "question": { "type": "string", "minLength": 1 },
+          "raised_by": { "type": "string" },
+          "timestamp": { "type": "string", "description": "MM:SS timestamp or empty string." }
+        }
+      }
+    },
+    "hidden_signals": {
+      "type": "array",
+      "description": "Nuances a generic summarizer misses: unspoken hesitation, risks, leverage openings, open loops, or exact standout quotes.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["category", "title", "detail", "quote", "timestamp"],
+        "properties": {
+          "category": {
+            "type": "string",
+            "enum": ["subtext", "risk", "opportunity", "open_loop", "quote"]
+          },
+          "title": { "type": "string", "minLength": 1 },
+          "detail": { "type": "string", "minLength": 1 },
+          "quote": { "type": "string" },
+          "timestamp": { "type": "string" }
+        }
+      }
+    }
+  }
+}

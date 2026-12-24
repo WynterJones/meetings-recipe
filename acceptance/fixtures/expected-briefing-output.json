@@ -1,0 +1,83 @@
+{
+  "code": "MTG-0001",
+  "title": "Q2 Onboarding Checkout Kickoff",
+  "status": "ready",
+  "audio_purged": true,
+  "participants": ["Jordan", "Sam"],
+  "tags": ["checkout", "onboarding", "pricing", "launch"],
+  "executive_summary": "Jordan and Sam agreed to ship the single-page checkout first by April 28th ahead of May 1st paid traffic, pushing the migration wizard to week three. Monthly billing launches first while annual billing stays behind a feature flag pending finance sign-off.",
+  "decisions": [
+    {
+      "text": "Ship the single-page checkout first (target April 28th) and defer the migration wizard to week three.",
+      "owner": "Sam",
+      "timestamp": "01:01"
+    },
+    {
+      "text": "Launch monthly billing live and gate annual billing behind a feature flag until Finance approves the discount tier.",
+      "owner": "Jordan",
+      "timestamp": "02:45"
+    }
+  ],
+  "action_items": [
+    {
+      "owner_type": "mine",
+      "owner_name": "Jordan",
+      "title": "Send clickable single-page checkout prototype link",
+      "context": "Needed before May 1st paid traffic launch",
+      "due_hint": "Thursday afternoon",
+      "priority": "high"
+    },
+    {
+      "owner_type": "mine",
+      "owner_name": "Jordan",
+      "title": "Send revised Stripe webhook checklist",
+      "context": "Supports monthly launch and feature-flagged annual tier",
+      "due_hint": "Thursday afternoon",
+      "priority": "normal"
+    },
+    {
+      "owner_type": "theirs",
+      "owner_name": "Sam",
+      "title": "Deliver final pricing copy and two customer case-study quotes",
+      "context": "Blocks final checkout page assembly",
+      "due_hint": "Friday noon",
+      "priority": "high"
+    },
+    {
+      "owner_type": "theirs",
+      "owner_name": "Sam",
+      "title": "Confirm day-one EU VAT requirements with accountant",
+      "context": "Determines whether EU ad campaigns launch in week one",
+      "due_hint": "Monday",
+      "priority": "normal"
+    }
+  ],
+  "open_questions": [
+    {
+      "question": "Does EU VAT need to be collected on day one, or can Stripe Tax be enabled after week one?",
+      "raised_by": "Jordan",
+      "timestamp": "02:45"
+    },
+    {
+      "question": "When will the VP of Finance sign off on the annual discount tier?",
+      "raised_by": "Sam",
+      "timestamp": "02:07"
+    }
+  ],
+  "hidden_signals": [
+    {
+      "category": "risk",
+      "title": "Unapproved annual discount could stall expansion",
+      "detail": "Finance has not signed off on annual pricing yet, which explains why Sam asked to gate annual billing behind a flag.",
+      "quote": "our VP of Finance still hasn't signed off on the annual discount tier",
+      "timestamp": "02:07"
+    },
+    {
+      "category": "opportunity",
+      "title": "3x May budget unlocked if week-one checkout clears 4%",
+      "detail": "Sam signaled a direct conversion threshold that triggers a major spend increase — worth tracking conversion closely on launch week.",
+      "quote": "if the checkout converts above 4 percent in week one, we want to triple ad spend in May",
+      "timestamp": "03:10"
+    }
+  ]
+}
